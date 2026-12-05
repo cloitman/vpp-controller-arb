@@ -67,7 +67,7 @@ code/
     Result Visualization/result_functions.py   Makes the figures from saved results
     gridCreation/create_grid.py                Converts pandapower test cases to the CSV format
 data/
-    networks/ieee13bus.csv      13-node feeder: loads, generators, line r, x and current limits
+    networks/feeder13bus.csv      13-node feeder: loads, generators, line r, x and current limits
     clean_price_data/           CAISO day-ahead prices, one day per season (2025)
     demand/CISO-demand.csv      CAISO hourly demand (PG&E subregion used)
 figures/
