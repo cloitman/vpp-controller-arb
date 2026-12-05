@@ -13,7 +13,7 @@ opVersion = 'spring_neg_costs_root_battery'
 
 
 def main() -> None:
-    topology_df = pd.read_csv(DATA_NETWORKS_DIR / "ieee13bus.csv")
+    topology_df = pd.read_csv(DATA_NETWORKS_DIR / "feeder13bus.csv")
 
     price_df = pd.read_csv(
         DATA_PRICES_DIR / "pricedf_0096WD_7_N001_spring_2025_04_10.csv"
