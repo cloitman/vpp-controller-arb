@@ -9,15 +9,15 @@ Usage examples
 --------------
 # Halve all resistances, add 15% node-to-node variation, keep I_max unchanged:
 python modify_network.py \
-    --input  data/networks/homework3bus_no_gen.csv \
-    --output data/networks/homework3bus_modified.csv \
+    --input  data/networks/ieee13bus.csv \
+    --output data/networks/ieee13bus_scaled.csv \
     --r-scale 0.5 \
     --noise 0.15
 
 # Scale everything down, no noise:
 python modify_network.py \
-    --input  data/networks/homework3bus_no_gen.csv \
-    --output data/networks/homework3bus_modified.csv \
+    --input  data/networks/ieee13bus.csv \
+    --output data/networks/ieee13bus_scaled.csv \
     --r-scale 0.4 --x-scale 0.4 --imax-scale 0.8
 """
 
