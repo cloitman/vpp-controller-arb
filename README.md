@@ -36,7 +36,42 @@ These findings are from the [project page](https://cloitman.github.io/projects/v
 - **These profits are an upper bound.** Stage 2 holds Stage 1 prices fixed. It does not capture the price compression that a fleet this size would cause in practice.
 - **Congestion drives value.** In radial networks like this one, the highest-value site is the node just downstream of the most congested line. Finding it in a real network requires a congestion map and a shadow-price analysis.
 
-The two studies use different generator setups. The planner model has one generator at node 0. The arbitrage network adds generators at nodes 3 and 9. The siting contrast is therefore qualitative, not a controlled comparison on identical inputs.
+The two studies use different generator setups. The planner model has one generator at node 0. The arbitrage network adds generators at nodes 3 and 9. The siting contrast above is therefore qualitative. The next section runs a controlled comparison on identical inputs.
+
+## Controlled comparison: planner vs. arbitrageurs on the same feeder
+
+[`analysis/welfare_comparison/`](analysis/welfare_comparison/) holds the arbitrage network fixed (`feeder13bus.csv`, generators at nodes 0, 3 and 9), along with the spring prices, seeded demand, battery parameters and 2–26 MWh budgets from `main.py`. It compares three cases:
+
+- **No batteries:** the least-cost OPF (Stage 1).
+- **Social planner:** batteries sited and dispatched to minimize total generation cost.
+- **Naive arbitrageurs:** the Stage 2 siting and dispatch, with generators then re-dispatched at least cost around that battery schedule. Stage 2 maximizes profit only, so its own generator dispatch is not pinned down.
+
+Demand is fixed, so the welfare gain from storage is the generation cost saved relative to no batteries.
+
+![Generation cost saved: planner vs. arbitrageurs](analysis/welfare_comparison/figures/welfare_vs_capacity.png)
+
+| Budget (MWh) | Planner savings ($/day) | Arbitrage savings ($/day) | Arbitrage share | Arbitrageurs' expected profit ($) |
+|---:|---:|---:|---:|---:|
+| 2 | 115.5 | 89.6 | 78% | 117.8 |
+| 8 | 423.7 | 316.6 | 75% | 463.2 |
+| 12 | 610.9 | 505.7 | 83% | 659.8 |
+| 20 | 886.7 | 772.5 | 87% | 987.8 |
+| 26 | 940.2 | 854.6 | 91% | 1,084.6 |
+
+- **The planner saves more at every budget.** Naive arbitrage captures 75–91% of the planner's savings and leaves $26–127 per day unrealized.
+- **Arbitrageurs overestimate their value.** Their expected profit, priced at the Stage 1 LMPs, exceeds both the savings they deliver and the planner's savings. In several peak hours they discharge more than the whole feeder consumes. The substation cannot export in this model, so that surplus is wasted.
+- **Siting differs.** From 4 MWh up, the planner's largest block is at the substation (node 0). The arbitrageurs place nothing there until 22 MWh and concentrate at nodes 2, 3 and 9.
+
+![Capacity by node: planner vs. arbitrageurs](analysis/welfare_comparison/figures/allocation_planner_vs_arbitrage.png)
+
+**Caveats.** The results cover one spring day on one feeder. The SOCP relaxation is not exact in negative-price hours: the solver books about 0.2 MW of fictitious line losses per hour in every case. The arbitrage case also uses them to absorb discharge the feeder cannot use. `results/welfare_results.csv` reports their dollar value for each case. Unlike the CEE 295 planner, this planner cannot curtail demand.
+
+Run from the repository root:
+
+```bash
+uv run python analysis/welfare_comparison/compare.py   # writes results/*.csv (a few minutes)
+uv run python analysis/welfare_comparison/plot.py      # writes figures/*.png
+```
 
 ## Figures
 
@@ -73,6 +108,7 @@ data/
 figures/
     spring_neg_costs_no_root_battery/   Final spring run, no battery at the root node
     spring_neg_costs_root_battery/      Final spring run, battery allowed at the root node
+analysis/welfare_comparison/ Planner vs. arbitrageur comparison on the same feeder (scripts, results, figures)
 tests/                      Unit test from the parent project (targets its social-planner module)
 ```
 
